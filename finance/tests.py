@@ -1,9 +1,6 @@
-from django.test import TestCase
-
-# Create your tests here.
 from decimal import Decimal
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from core.models import Member, Organization, OrganizationMembership
 from .models import Account, Contribution, ContributionProduct, WalletWithdrawal
 from .services import approve_withdrawal, post_entry
@@ -13,6 +10,33 @@ from .models import MpesaTransaction
 from .services import process_mpesa_callback
 
 User = get_user_model()
+
+
+class HealthCheckTests(TestCase):
+    @override_settings(MONGODB_URI="mongodb://example.invalid")
+    @patch("finance.views.connection")
+    def test_mongodb_health_check_only_pings_database(self, mock_connection):
+        response = self.client.get("/api/health/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {
+            "service": "chamaa",
+            "status": "ok",
+            "database": "mongodb-atlas",
+        })
+        mock_connection.ensure_connection.assert_called_once_with()
+        mock_connection.connection.admin.command.assert_called_once_with("ping")
+        mock_connection.connection.get_database.assert_not_called()
+
+    @override_settings(MONGODB_URI="mongodb://example.invalid")
+    @patch("finance.views.connection")
+    def test_mongodb_health_check_reports_unavailable_database(self, mock_connection):
+        mock_connection.connection.admin.command.side_effect = RuntimeError("unavailable")
+
+        response = self.client.get("/api/health/")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["status"], "degraded")
 
 
 class LedgerTests(TestCase):

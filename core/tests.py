@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.db import DatabaseError
 from datetime import timedelta
 from .models import Member, MemberInvitation, Organization, SupportTicket
+from .forms import ensure_open_cycle_records
 from unittest.mock import patch
 from finance.models import Contribution, ContributionProduct, Cycle, CycleParticipant
 
@@ -17,6 +18,28 @@ class MemberAccountTests(TestCase):
         self.organization = Organization.objects.create(
             name="Smart Moves", slug="smcf", require_admin_approval=True
         )
+
+    def test_existing_open_cycle_enrollments_are_checked_in_bulk(self):
+        user = User.objects.create_user(username="bulk-cycle-member", password="safe-password")
+        member = Member.objects.create(
+            organization=self.organization,
+            user=user,
+            membership_number="SMCF-BULK",
+        )
+        for index in range(3):
+            cycle = Cycle.objects.create(
+                organization=self.organization,
+                name=f"Cycle {index}",
+                reference=f"CYCLE-{index}",
+                contribution_amount=100,
+                target_participants=3,
+                payout_amount=300,
+                status=Cycle.Status.ACTIVE,
+            )
+            CycleParticipant.objects.create(cycle=cycle, member=member, number=1)
+
+        with self.assertNumQueries(2):
+            ensure_open_cycle_records(member)
 
     def test_registration_creates_member_identity_and_membership(self):
         response = self.client.post("/account/register/", {

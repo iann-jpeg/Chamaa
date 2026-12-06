@@ -129,11 +129,23 @@ def ensure_open_cycle_records(member, cycles=None):
     """Enroll a member in open cycles and create any missing first payments."""
     from finance.models import Contribution, ContributionProduct, Cycle, CycleParticipant
 
-    cycles = cycles if cycles is not None else Cycle.objects.filter(
-        organization=member.organization,
-        status__in=[Cycle.Status.RECRUITING, Cycle.Status.ACTIVE],
+    cycles = list(
+        cycles if cycles is not None else Cycle.objects.filter(
+            organization=member.organization,
+            status__in=[Cycle.Status.RECRUITING, Cycle.Status.ACTIVE],
+        )
+    )
+    if not cycles:
+        return
+    existing_cycle_ids = set(
+        CycleParticipant.objects.filter(
+            member=member,
+            cycle_id__in=[cycle.pk for cycle in cycles],
+        ).values_list("cycle_id", flat=True)
     )
     for cycle in cycles:
+        if cycle.pk in existing_cycle_ids:
+            continue
         participant_number = (
             CycleParticipant.objects.filter(cycle=cycle)
             .order_by("-number")

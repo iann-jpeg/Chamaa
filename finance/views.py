@@ -1,4 +1,5 @@
 import json
+import logging
 from decimal import Decimal
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
@@ -17,57 +18,22 @@ from .services import (
     process_mpesa_callback,
 )
 
+logger = logging.getLogger(__name__)
+
 
 @require_GET
 def health(request):
-    database_status = "sqlite"
-    if getattr(settings, "MONGODB_URI", ""):
-        database_status = "mongodb-atlas"
+    database_status = "mongodb-atlas" if getattr(settings, "MONGODB_URI", "") else "sqlite"
+    if database_status == "mongodb-atlas":
         try:
             connection.ensure_connection()
-            write_status = "ok"
-            try:
-                database = connection.connection.get_database(settings.MONGODB_DB_NAME)
-                probe = database["_health_probe"].insert_one({"probe": "account-write"})
-                database["_health_probe"].delete_one({"_id": probe.inserted_id})
-            except Exception as write_exc:
-                write_status = f"{write_exc.__class__.__name__}: {write_exc}"
-            orm_write_status = "ok"
-            try:
-                from django.contrib.auth import get_user_model
-                import secrets
-                probe_name = f"_health_probe_{secrets.token_hex(6)}"
-                probe_user = get_user_model().objects.create(username=probe_name)
-                probe_user.delete()
-            except Exception as orm_write_exc:
-                orm_write_status = f"{orm_write_exc.__class__.__name__}: {orm_write_exc}"
-            from django.contrib.auth import get_user_model
-            from core.models import Member, Organization, OrganizationMembership
-            return JsonResponse({
-                "service": "chamaa",
-                "status": "ok" if write_status == "ok" and orm_write_status == "ok" else "degraded",
-                "database": database_status,
-                "write_probe": write_status,
-                "orm_write_probe": orm_write_status,
-                "mpesa_configured": bool(
-                    getattr(settings, "MPESA_CONSUMER_KEY", "")
-                    and getattr(settings, "MPESA_CONSUMER_SECRET", "")
-                    and getattr(settings, "MPESA_SHORTCODE", "")
-                    and getattr(settings, "MPESA_PASSKEY", "")
-                    and getattr(settings, "MPESA_CALLBACK_URL", "")
-                ),
-                "models": {
-                    "users": get_user_model().objects.count(),
-                    "organizations": Organization.objects.count(),
-                    "members": Member.objects.count(),
-                    "memberships": OrganizationMembership.objects.count(),
-                },
-            })
-        except Exception as exc:
+            connection.connection.admin.command("ping")
+        except Exception:
+            logger.exception("Database health check failed")
             return JsonResponse({
                 "service": "chamaa",
                 "status": "degraded",
-                "database": "mongodb-atlas",
+                "database": database_status,
                 "error": "Database connection unavailable",
             }, status=503)
     return JsonResponse({
