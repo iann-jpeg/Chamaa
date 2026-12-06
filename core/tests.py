@@ -113,6 +113,46 @@ class MemberAccountTests(TestCase):
         self.assertTrue(CycleParticipant.objects.filter(cycle=cycle, member=member).exists())
         self.assertTrue(Contribution.objects.filter(member=member, amount_due=250).exists())
 
+    def test_pending_member_has_contribution_guidance_before_and_after_cycle_is_open(self):
+        user = User.objects.create_user(
+            username="pending-cycle-member",
+            password="safe-password",
+        )
+        member = Member.objects.create(
+            organization=self.organization,
+            user=user,
+            membership_number="SMCF-PENDING-CYCLE",
+            phone="254700000011",
+            status=Member.Status.PENDING,
+        )
+        self.client.force_login(user)
+
+        before_cycle = self.client.get("/account/dashboard/")
+        self.assertEqual(before_cycle.status_code, 200)
+        self.assertContains(before_cycle, "How to make a contribution")
+        self.assertContains(before_cycle, "You can pay while your membership approval is pending.")
+        self.assertContains(before_cycle, "No cycle contribution is due yet.")
+        self.assertFalse(CycleParticipant.objects.filter(member=member).exists())
+        self.assertFalse(Contribution.objects.filter(member=member).exists())
+
+        cycle = Cycle.objects.create(
+            organization=self.organization,
+            name="Weekly Chama",
+            reference="WEEKLY-PENDING",
+            contribution_amount=250,
+            frequency="weekly",
+            target_participants=10,
+            payout_amount=2500,
+            status=Cycle.Status.RECRUITING,
+        )
+        after_cycle = self.client.get("/account/dashboard/")
+
+        self.assertEqual(after_cycle.status_code, 200)
+        self.assertContains(after_cycle, "Weekly Chama contribution")
+        self.assertContains(after_cycle, 'class="mpesa-pay-form"')
+        self.assertTrue(CycleParticipant.objects.filter(cycle=cycle, member=member).exists())
+        self.assertTrue(Contribution.objects.filter(member=member, amount_due=250).exists())
+
     @override_settings(DEBUG=True)
     def test_registration_save_error_is_reported_without_redirecting(self):
         with patch("core.forms.MemberRegistrationForm.save", side_effect=RuntimeError("mongo write failed")):

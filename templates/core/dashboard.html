@@ -84,7 +84,7 @@
 
         <section class="quick-actions" aria-label="Quick actions">
             <div><span>QUICK ACTIONS</span><h2>Keep your Chama moving</h2></div>
-            <a href="#contributions"><b>↗</b><span><strong>Make a contribution</strong><small>Pay securely with M-Pesa</small></span><i>→</i></a>
+            <a href="#contributions"><b>↗</b><span><strong>Make a contribution</strong><small>See cycle dues and M-Pesa steps</small></span><i>→</i></a>
             <a href="#cycles"><b>◎</b><span><strong>View payout schedule</strong><small>See your position and cycle progress</small></span><i>→</i></a>
             <a href="#support"><b>?</b><span><strong>Contact support</strong><small>Get help from your administrator</small></span><i>→</i></a>
         </section>
@@ -105,7 +105,15 @@
 
         <section class="bottom-grid">
             <article class="panel" id="contributions">
-                <div class="panel-heading"><div><span>PAYMENT RECORDS</span><h2>Recent contributions</h2></div></div>
+                <div class="panel-heading"><div><span>PAYMENT RECORDS</span><h2>Cycle contributions</h2></div></div>
+                <div class="compact-empty" role="note">
+                    <strong>How to make a contribution</strong>
+                    <ol>
+                        <li>Once your account is connected to an open group cycle, its contribution appears below. You can pay while your membership approval is pending.</li>
+                        <li>Confirm the M-Pesa phone number and amount, then select Pay.</li>
+                        <li>Approve the M-Pesa prompt on your phone. The status and receipt update here after payment confirmation.</li>
+                    </ol>
+                </div>
                 {% if contributions %}
                 <div class="table-wrap"><table><thead><tr><th>Product</th><th>Due date</th><th>Due</th><th>Paid</th><th>Status</th><th>M-Pesa</th></tr></thead><tbody>
                     {% for contribution in contributions %}
@@ -132,7 +140,12 @@
                     </tr>
                     {% endfor %}
                 </tbody></table></div>
-                {% else %}<div class="compact-empty">No contribution records are available.</div>{% endif %}
+                {% else %}
+                <div class="compact-empty">
+                    <strong>No cycle contribution is due yet.</strong>
+                    <p>Your group's payment will appear here when an open cycle is available to your account. If you expected a cycle, contact your group administrator.</p>
+                </div>
+                {% endif %}
             </article>
 
             <article class="panel" id="notifications">
