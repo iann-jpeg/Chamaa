@@ -9,7 +9,7 @@ urlpatterns = [
     path("password-reset/", PasswordResetView.as_view(template_name="core/password_reset.html"), name="password-reset"),
     path("password-reset/done/", PasswordResetDoneView.as_view(template_name="core/password_reset_done.html"), name="password-reset-done"),
     path("dashboard/", dashboard, name="member-dashboard"),
-    path("cycles/<int:cycle_id>/join/", join_cycle, name="join-cycle"),
+    path("cycles/<model_id:cycle_id>/join/", join_cycle, name="join-cycle"),
     path("support/", create_support_ticket, name="support-ticket"),
-    path("notifications/<int:notification_id>/read/", mark_notification_read, name="notification-read"),
+    path("notifications/<model_id:notification_id>/read/", mark_notification_read, name="notification-read"),
 ]

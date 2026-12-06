@@ -26,9 +26,9 @@ function LoginApp({ root }) {
   return (
     <div className="react-auth">
       <div className="auth-header">
-        <span className="auth-kicker">MEMBER PORTAL</span>
+        <span className="auth-kicker">SECURE ACCESS</span>
         <h2>Sign in to CHAMAA</h2>
-        <p>Use your username, email address or registered mobile number.</p>
+        <p>Use your username, email address or registered mobile number to sign in.</p>
       </div>
       <form className="auth-form" method="post" action={root.dataset.action} noValidate>
         <input type="hidden" name="csrfmiddlewaretoken" value={root.dataset.csrf} />

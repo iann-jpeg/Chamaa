@@ -85,6 +85,9 @@ class MemberLoginView(LoginView):
     template_name = "core/login.html"
 
     def get_success_url(self):
+        redirect_url = self.get_redirect_url()
+        if redirect_url:
+            return redirect_url
         user = self.request.user
         if user.is_superuser:
             return "/administration/platform/"

@@ -1,6 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
+from django.urls import resolve, reverse
+from bson import ObjectId
 from core.models import Member, Organization, OrganizationMembership
 from .models import AdministrativeAuditLog
 from unittest.mock import patch
@@ -25,13 +27,28 @@ class AdministrationSecurityTests(TestCase):
         self.assertContains(response, "Platform overview")
 
     def test_super_admin_can_access_django_admin_with_email(self):
-        self.assertContains(self.client.get("/admin/login/"), "Email address")
+        login_page = self.client.get("/admin/login/?next=/admin/")
+        self.assertTemplateUsed(login_page, "core/login.html")
+        self.assertContains(login_page, 'id="react-login"')
         response = self.client.post("/admin/login/", {
             "username": self.super_admin.email,
             "password": "Strong-password-123",
+            "next": "/admin/",
         })
-        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, "/admin/", fetch_redirect_response=False)
         self.assertEqual(self.client.get("/admin/").status_code, 200)
+
+    def test_platform_organization_route_accepts_mongodb_object_id(self):
+        organization_id = ObjectId()
+        url = reverse("platform-organization-detail", args=[organization_id])
+        self.assertEqual(
+            url,
+            f"/administration/platform/organizations/{organization_id}/",
+        )
+        self.assertEqual(
+            resolve(url).kwargs["organization_id"],
+            str(organization_id),
+        )
 
     def test_superadmin_bootstrap_can_create_account_from_email_only(self):
         with patch.dict("os.environ", {

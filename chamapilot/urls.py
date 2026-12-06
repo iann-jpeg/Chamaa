@@ -15,9 +15,27 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, register_converter
 from django.views.decorators.cache import cache_page
 from django.views.generic import TemplateView
+from core.views import MemberLoginView
+
+
+class ModelIdConverter:
+    regex = (
+        r"(?:[0-9]+|"
+        r"[0-9a-fA-F]{24}|"
+        r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})"
+    )
+
+    def to_python(self, value):
+        return value
+
+    def to_url(self, value):
+        return str(value)
+
+
+register_converter(ModelIdConverter, "model_id")
 
 urlpatterns = [
     path("", cache_page(300)(TemplateView.as_view(template_name="home.html")), name="home"),
@@ -25,6 +43,7 @@ urlpatterns = [
     path("terms/", TemplateView.as_view(template_name="legal/terms.html"), name="terms"),
     path("account/", include("core.urls")),
     path("administration/", include("administration.urls")),
+    path("admin/login/", MemberLoginView.as_view(), name="admin-login"),
     path('admin/', admin.site.urls),
     path('api/', include('finance.urls')),
 ]
