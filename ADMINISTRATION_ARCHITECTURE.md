@@ -21,3 +21,6 @@ Super Admin operations are restricted to Django superusers by the `super_admin_r
 ## Security notes
 
 Create the first Super Admin using Django's secure management command or environment-provisioned process; do not place production credentials in source code.
+Super Admins can sign in to Django admin with their email address. Configure
+`DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD` as deployment secrets;
+`DJANGO_SUPERUSER_USERNAME` is optional when creating a new account.

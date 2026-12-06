@@ -1,7 +1,9 @@
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import TestCase
 from core.models import Member, Organization, OrganizationMembership
 from .models import AdministrativeAuditLog
+from unittest.mock import patch
 
 User = get_user_model()
 
@@ -21,6 +23,30 @@ class AdministrationSecurityTests(TestCase):
         response = self.client.get("/administration/platform/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Platform overview")
+
+    def test_super_admin_can_access_django_admin_with_email(self):
+        self.assertContains(self.client.get("/admin/login/"), "Email address")
+        response = self.client.post("/admin/login/", {
+            "username": self.super_admin.email,
+            "password": "Strong-password-123",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get("/admin/").status_code, 200)
+
+    def test_superadmin_bootstrap_can_create_account_from_email_only(self):
+        with patch.dict("os.environ", {
+            "DJANGO_SUPERUSER_USERNAME": "",
+            "DJANGO_SUPERUSER_EMAIL": "bootstrap@example.com",
+            "DJANGO_SUPERUSER_PASSWORD": "Strong-password-456",
+        }):
+            call_command("ensure_superadmin")
+
+        admin = User.objects.get(email="bootstrap@example.com")
+        self.assertTrue(admin.is_superuser)
+        self.assertTrue(admin.is_staff)
+        self.assertTrue(admin.is_active)
+        self.assertTrue(admin.check_password("Strong-password-456"))
+        self.assertEqual(admin.username, "bootstrap@example.com")
 
     def test_organization_admin_cannot_access_other_organization(self):
         self.client.force_login(self.admin_a)

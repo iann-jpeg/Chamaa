@@ -1,7 +1,8 @@
 import os
 
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
+from django.db.models import Q
 from core.models import Organization, OrganizationMembership
 from finance.models import Cycle
 
@@ -14,16 +15,27 @@ class Command(BaseCommand):
         email = os.environ.get("DJANGO_SUPERUSER_EMAIL", "").strip()
         password = os.environ.get("DJANGO_SUPERUSER_PASSWORD", "")
 
-        if username and password:
+        if (username or email) and password:
             User = get_user_model()
-            user = User.objects.filter(username__iexact=username).first()
+            identity_query = Q()
+            if username:
+                identity_query |= Q(username__iexact=username)
+            if email:
+                identity_query |= Q(email__iexact=email)
+            matches = list(User.objects.filter(identity_query)[:2])
+            if len(matches) > 1:
+                raise CommandError(
+                    "The configured super-admin username and email match different accounts."
+                )
+            user = matches[0] if matches else None
             created = user is None
             if user is None:
                 user = User(
-                    username=username,
+                    username=username or email,
                     email=email,
                 )
-            user.username = username
+            if username:
+                user.username = username
             user.email = email or user.email
             user.is_superuser = True
             user.is_staff = True
@@ -33,11 +45,11 @@ class Command(BaseCommand):
 
             action = "created" if created else "promoted and updated"
             self.stdout.write(
-                self.style.SUCCESS(f"Super admin {username} {action}.")
+                self.style.SUCCESS(f"Super admin {user.username} {action}.")
             )
         else:
             self.stdout.write(
-                "Super-admin bootstrap skipped: username or password environment variable is missing."
+                "Super-admin bootstrap skipped: username/email or password environment variable is missing."
             )
 
         organization = Organization.objects.filter(slug="smcf").first()
