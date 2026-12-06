@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     throw new Error(data.error || "Unable to start M-Pesa payment.");
                 }
 
-                feedback.textContent = "Check your phone and enter your M-Pesa PIN.";
+                feedback.textContent = `M-Pesa prompt sent to ${form.querySelector("[name=phone]").value}. Check your phone and enter your PIN.`;
                 const statusUrl = `${form.dataset.statusUrl}${data.id}/`;
                 let attempts = 0;
                 const poll = window.setInterval(async () => {

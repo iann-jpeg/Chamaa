@@ -1,11 +1,12 @@
 from decimal import Decimal
+import json
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from core.models import Member, Organization, OrganizationMembership
 from .models import Account, Contribution, ContributionProduct, WalletWithdrawal
-from .services import approve_withdrawal, post_entry
+from .services import approve_withdrawal, initiate_mpesa_stk, post_entry
 from django.utils import timezone
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from .models import MpesaTransaction
 from .services import process_mpesa_callback
 
@@ -128,6 +129,56 @@ class LedgerTests(TestCase):
         transaction.refresh_from_db()
         self.assertEqual(transaction.status, MpesaTransaction.Status.SUCCESS)
         self.assertEqual(transaction.mpesa_receipt, "TESTRECEIPT1")
+
+    @patch.dict("os.environ", {
+        "MPESA_ENVIRONMENT": "sandbox",
+        "MPESA_CONSUMER_KEY": "test-key",
+        "MPESA_CONSUMER_SECRET": "test-secret",
+        "MPESA_SHORTCODE": "174379",
+        "MPESA_PASSKEY": "test-passkey",
+        "MPESA_CALLBACK_URL": "https://example.test/api/mpesa/callback/",
+    })
+    @patch("finance.services.urllib_request.urlopen")
+    def test_member_contribution_payment_requests_mpesa_stk_prompt(self, mock_urlopen):
+        product = ContributionProduct.objects.create(
+            organization=self.organization,
+            name="Weekly savings",
+            amount=Decimal("500"),
+        )
+        contribution = Contribution.objects.create(
+            organization=self.organization,
+            member=self.member,
+            product=product,
+            due_date=timezone.now().date(),
+            amount_due=Decimal("500"),
+        )
+        oauth_response = MagicMock()
+        oauth_response.__enter__.return_value.read.return_value = b'{"access_token":"test-token"}'
+        stk_response = MagicMock()
+        stk_response.__enter__.return_value.read.return_value = (
+            b'{"ResponseCode":"0","MerchantRequestID":"merchant-1",'
+            b'"CheckoutRequestID":"checkout-1"}'
+        )
+        mock_urlopen.side_effect = [oauth_response, stk_response]
+        self.client.force_login(self.user)
+
+        response = self.client.post("/api/mpesa/pay/", {
+            "contribution": str(contribution.pk),
+            "phone": "0700000001",
+            "amount": "500",
+        })
+
+        self.assertEqual(response.status_code, 202)
+        transaction = MpesaTransaction.objects.get(contribution=contribution)
+        self.assertEqual(response.json()["id"], str(transaction.id))
+        self.assertEqual(transaction.phone, "254700000001")
+        stk_request = mock_urlopen.call_args_list[1].args[0]
+        self.assertEqual(
+            stk_request.full_url,
+            "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
+        )
+        self.assertEqual(json.loads(stk_request.data)["Amount"], 500)
+        self.assertEqual(json.loads(stk_request.data)["PhoneNumber"], "254700000001")
 
     def test_mpesa_callback_retry_is_idempotent(self):
         product = ContributionProduct.objects.create(

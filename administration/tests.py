@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib import admin
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import resolve, reverse
@@ -37,6 +38,34 @@ class AdministrationSecurityTests(TestCase):
         })
         self.assertRedirects(response, "/admin/", fetch_redirect_response=False)
         self.assertEqual(self.client.get("/admin/").status_code, 200)
+
+    def test_registered_admin_list_and_add_pages_render(self):
+        self.client.force_login(self.super_admin)
+
+        for model in admin.site._registry:
+            model_path = f"{model._meta.app_label}/{model._meta.model_name}"
+            with self.subTest(model=model_path):
+                list_response = self.client.get(f"/admin/{model_path}/")
+                self.assertEqual(list_response.status_code, 200)
+
+                add_response = self.client.get(f"/admin/{model_path}/add/")
+                self.assertEqual(add_response.status_code, 200)
+
+    def test_super_admin_can_create_user_from_django_admin(self):
+        self.client.force_login(self.super_admin)
+        response = self.client.post("/admin/accounts/user/add/", {
+            "username": "admin-created-user",
+            "usable_password": "true",
+            "password1": "Strong-password-456",
+            "password2": "Strong-password-456",
+        })
+
+        self.assertEqual(response.status_code, 302)
+        created_user = User.objects.get(username="admin-created-user")
+        self.assertEqual(
+            response["Location"],
+            f"/admin/accounts/user/{created_user.pk}/change/",
+        )
 
     def test_platform_organization_route_accepts_mongodb_object_id(self):
         organization_id = ObjectId()
