@@ -20,21 +20,27 @@ class MemberAccountTests(TestCase):
         )
 
     def test_login_accepts_csrf_origin_from_custom_domain(self):
-        client = Client(enforce_csrf_checks=True)
         host = "chamaa-6kzn.onrender.com"
         login_url = "/account/login/"
-        client.get(login_url, secure=True, HTTP_HOST=host)
-        csrf_token = client.cookies["csrftoken"].value
+        for origin in ("https://jamiione.app", "https://www.jamiione.app"):
+            with self.subTest(origin=origin):
+                client = Client(enforce_csrf_checks=True)
+                client.get(login_url, secure=True, HTTP_HOST=host)
+                csrf_token = client.cookies["csrftoken"].value
 
-        response = client.post(
-            login_url,
-            {"username": "admin", "password": "invalid", "csrfmiddlewaretoken": csrf_token},
-            secure=True,
-            HTTP_HOST=host,
-            HTTP_ORIGIN="https://jamiione.app",
-        )
+                response = client.post(
+                    login_url,
+                    {
+                        "username": "admin",
+                        "password": "invalid",
+                        "csrfmiddlewaretoken": csrf_token,
+                    },
+                    secure=True,
+                    HTTP_HOST=host,
+                    HTTP_ORIGIN=origin,
+                )
 
-        self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.status_code, 200)
 
     def test_existing_open_cycle_enrollments_are_checked_in_bulk(self):
         user = User.objects.create_user(username="bulk-cycle-member", password="safe-password")

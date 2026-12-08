@@ -39,7 +39,7 @@ ALLOWED_HOSTS = [
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
     if host.strip()
 ]
-ALLOWED_HOSTS += [".onrender.com", ".vercel.app", "jamiione.app"]
+ALLOWED_HOSTS += [".onrender.com", ".vercel.app", "jamiione.app", "www.jamiione.app"]
 
 
 # Application definition
@@ -183,6 +183,7 @@ CSRF_TRUSTED_ORIGINS += [
     "https://chamaa-chi.vercel.app",
     "https://chamaa-6kzn.onrender.com",
     "https://jamiione.app",
+    "https://www.jamiione.app",
     "https://*.vercel.app",
     "https://*.onrender.com",
 ]
