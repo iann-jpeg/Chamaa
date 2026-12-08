@@ -5,6 +5,7 @@ from django.test import TestCase
 from django.urls import resolve, reverse
 from bson import ObjectId
 from core.models import Member, Organization, OrganizationMembership
+from finance.models import Contribution, Cycle, CycleParticipant
 from .models import AdministrativeAuditLog
 from unittest.mock import patch
 
@@ -104,6 +105,73 @@ class AdministrationSecurityTests(TestCase):
         response = self.client.get(f"/administration/organization/{self.organization_a.pk}/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Chama A")
+
+    def test_organization_admin_can_open_cycle_for_members_to_pay(self):
+        member_user = User.objects.create_user("cycle-member", password="Strong-password-123")
+        member = Member.objects.create(
+            organization=self.organization_a,
+            user=member_user,
+            membership_number="CHAMA-A-MEMBER",
+            phone="254700000001",
+        )
+        self.client.force_login(self.admin_a)
+        dashboard_response = self.client.get(
+            f"/administration/organization/{self.organization_a.pk}/"
+        )
+        self.assertContains(dashboard_response, "Create an open cycle")
+
+        response = self.client.post(
+            f"/administration/organization/{self.organization_a.pk}/",
+            {
+                "action": "create_cycle",
+                "name": "Community savings",
+                "reference": "SAVINGS-2026",
+                "contribution_amount": "500",
+                "frequency": "monthly",
+                "target_participants": "10",
+                "payout_amount": "5000",
+                "starts_on": "",
+                "ends_on": "",
+            },
+        )
+
+        self.assertRedirects(response, f"/administration/organization/{self.organization_a.pk}/")
+        cycle = Cycle.objects.get(organization=self.organization_a, reference="SAVINGS-2026")
+        self.assertEqual(cycle.status, Cycle.Status.RECRUITING)
+        self.assertTrue(
+            AdministrativeAuditLog.objects.filter(
+                organization=self.organization_a,
+                action="cycle_created",
+                target_id=str(cycle.pk),
+            ).exists()
+        )
+
+        self.client.force_login(member_user)
+        member_response = self.client.get("/account/dashboard/")
+
+        self.assertEqual(member_response.status_code, 200)
+        self.assertContains(member_response, "Community savings")
+        self.assertContains(member_response, 'id="mpesa-payment-dialog"')
+        self.assertContains(member_response, "Pay with M-Pesa")
+        self.assertTrue(CycleParticipant.objects.filter(cycle=cycle, member=member).exists())
+        self.assertTrue(Contribution.objects.filter(member=member, amount_due=500).exists())
+
+    def test_member_cannot_create_organization_cycle(self):
+        member_user = User.objects.create_user("regular-member", password="Strong-password-123")
+        OrganizationMembership.objects.create(
+            organization=self.organization_a,
+            user=member_user,
+            role=OrganizationMembership.Role.MEMBER,
+        )
+        self.client.force_login(member_user)
+
+        response = self.client.post(
+            f"/administration/organization/{self.organization_a.pk}/",
+            {"action": "create_cycle", "name": "Unauthorized cycle"},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Cycle.objects.filter(organization=self.organization_a).exists())
 
     def test_audit_logs_are_immutable(self):
         log = AdministrativeAuditLog.objects.create(actor=self.admin_a, action="member_approved")

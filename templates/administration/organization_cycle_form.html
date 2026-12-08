@@ -1,0 +1,14 @@
+{% if can_manage_cycles %}
+<div class="cycle-create">
+    <div class="panel-head">
+        <div><small>CYCLE SETUP</small><h2>Create an open cycle</h2></div>
+    </div>
+    <p class="empty-state">New cycles open for members immediately. Their contributions and M-Pesa payment dialog appear when they next open their dashboard.</p>
+    <form class="announcement-form" method="post" action="{% url 'organization-dashboard' organization.pk %}#cycles">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_cycle">
+        {{ cycle_form.as_p }}
+        <button type="submit">Create cycle</button>
+    </form>
+</div>
+{% endif %}

@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Sum
 from django.http import Http404
 from django.core.exceptions import PermissionDenied
@@ -19,6 +19,7 @@ from core.models import Member, MemberInvitation, Organization, OrganizationMemb
 from finance.models import Cycle, LedgerEntry, WalletWithdrawal
 from .models import AdministrativeAuditLog, ApprovalRequest, PlatformAnnouncement
 from core.forms import MemberAuthenticationForm
+from .forms import OrganizationCycleForm
 
 
 def administration_login(request):
@@ -392,11 +393,55 @@ def organization_dashboard(request, organization_id):
     }:
         raise PermissionDenied("This account has no assigned organization administration role.")
     organization = membership.organization
+    can_manage_cycles = membership.role in {
+        OrganizationMembership.Role.ADMIN,
+        OrganizationMembership.Role.CYCLE_MANAGER,
+    }
+    cycle_form = OrganizationCycleForm(organization=organization)
+    if request.method == "POST":
+        if not can_manage_cycles or request.POST.get("action") != "create_cycle":
+            raise PermissionDenied("You do not have permission to create organization cycles.")
+        cycle_form = OrganizationCycleForm(request.POST, organization=organization)
+        if cycle_form.is_valid():
+            cycle = None
+            with transaction.atomic():
+                try:
+                    with transaction.atomic():
+                        cycle = cycle_form.save()
+                except IntegrityError:
+                    cycle_form.add_error(
+                        "reference",
+                        "This cycle reference is already used by your organization.",
+                    )
+                else:
+                    audit(
+                        request,
+                        "cycle_created",
+                        organization,
+                        "cycle",
+                        str(cycle.pk),
+                        after={
+                            "name": cycle.name,
+                            "reference": cycle.reference,
+                            "contribution_amount": str(cycle.contribution_amount),
+                            "status": cycle.status,
+                        },
+                    )
+            if cycle is not None:
+                from django.contrib import messages
+                messages.success(
+                    request,
+                    f"{cycle.name} is open. Contributions will appear in member dashboards.",
+                )
+                return redirect("organization-dashboard", organization_id=organization.pk)
+
     members = Member.objects.filter(organization=organization)
     cycles = Cycle.objects.filter(organization=organization)
     context = {
         "organization": organization,
         "membership": membership,
+        "can_manage_cycles": can_manage_cycles,
+        "cycle_form": cycle_form,
         "invitations": MemberInvitation.objects.filter(
             organization=organization
         ).order_by("-pk"),
