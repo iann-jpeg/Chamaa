@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.conf import settings
 from pathlib import Path
 from django.utils import timezone
@@ -18,6 +18,23 @@ class MemberAccountTests(TestCase):
         self.organization = Organization.objects.create(
             name="Smart Moves", slug="smcf", require_admin_approval=True
         )
+
+    def test_login_accepts_csrf_origin_from_custom_domain(self):
+        client = Client(enforce_csrf_checks=True)
+        host = "chamaa-6kzn.onrender.com"
+        login_url = "/account/login/"
+        client.get(login_url, secure=True, HTTP_HOST=host)
+        csrf_token = client.cookies["csrftoken"].value
+
+        response = client.post(
+            login_url,
+            {"username": "admin", "password": "invalid", "csrfmiddlewaretoken": csrf_token},
+            secure=True,
+            HTTP_HOST=host,
+            HTTP_ORIGIN="https://jamiione.app",
+        )
+
+        self.assertEqual(response.status_code, 200)
 
     def test_existing_open_cycle_enrollments_are_checked_in_bulk(self):
         user = User.objects.create_user(username="bulk-cycle-member", password="safe-password")

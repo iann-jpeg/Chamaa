@@ -7,7 +7,7 @@
 3. Set `MONGODB_URI` to an Atlas SRV URI.
 4. Set `MONGODB_DB_NAME` to `chamaa`.
 5. Set `DJANGO_ALLOWED_HOSTS` to the Render hostname and any custom backend domain.
-6. Set `CSRF_TRUSTED_ORIGINS` to the HTTPS frontend and backend origins.
+6. Include `https://jamiione.app` in `CSRF_TRUSTED_ORIGINS` along with the HTTPS backend origin.
 7. Set `CORS_ALLOWED_ORIGINS` to the Vercel frontend origin.
 8. Deploy and run migrations.
 
