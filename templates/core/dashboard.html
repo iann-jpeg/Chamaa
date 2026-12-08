@@ -7,6 +7,7 @@
     <title>Member workspace | CHAMAA</title>
     <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
     <link rel="stylesheet" href="{% static 'css/member.css' %}">
+    <link rel="stylesheet" href="{% static 'css/member-payment.css' %}">
     <script src="{% static 'js/member.js' %}" defer></script>
 </head>
 <body>
@@ -109,9 +110,9 @@
                 <div class="compact-empty" role="note">
                     <strong>How to make a contribution</strong>
                     <ol>
-                        <li>Once your account is connected to an open group cycle, its contribution appears below. You can pay while your membership approval is pending.</li>
-                        <li>Confirm the M-Pesa phone number and amount, then select Pay.</li>
-                        <li>Approve the M-Pesa prompt on your phone. The status and receipt update here after payment confirmation.</li>
+                        <li>Contributions for open cycles appear here. Join a cycle above if it is not listed.</li>
+                        <li>Your M-Pesa number and payment amount are editable before sending.</li>
+                        <li>Review any fee shown by M-Pesa before approving the prompt. CHAMAA records your contribution only after Safaricom confirms the payment.</li>
                     </ol>
                 </div>
                 {% if contributions %}
@@ -125,14 +126,14 @@
                         <td><span class="payment-status {{ contribution.status }}">{{ contribution.get_status_display }}</span></td>
                         <td>
                             {% if contribution.amount_paid < contribution.amount_due %}
-                            <form class="mpesa-pay-form" method="post" action="{% url 'mpesa-pay' %}" data-status-url="/api/mpesa/status/">
-                                {% csrf_token %}
-                                <input type="hidden" name="contribution" value="{{ contribution.id }}">
-                                <input type="tel" name="phone" value="{{ member.phone }}" placeholder="2547..." required aria-label="M-Pesa phone number">
-                                <input type="number" name="amount" min="1" max="{{ contribution.outstanding_amount|floatformat:0 }}" step="1" value="{{ contribution.outstanding_amount|floatformat:0 }}" required aria-label="Amount">
-                                <button type="submit">Pay</button>
-                            </form>
-                            <small class="mpesa-feedback" role="status"></small>
+                            <button
+                                type="button"
+                                class="mpesa-open-dialog"
+                                data-contribution="{{ contribution.id }}"
+                                data-product="{{ contribution.product.name }}"
+                                data-outstanding="{{ contribution.outstanding_amount|floatformat:0 }}"
+                                data-phone="{{ member.phone }}"
+                            >Pay with M-Pesa</button>
                             {% else %}
                             <span class="payment-status paid">Paid</span>
                             {% endif %}
@@ -145,6 +146,36 @@
                     <strong>No cycle contribution is due yet.</strong>
                     <p>Your group's payment will appear here when an open cycle is available to your account. If you expected a cycle, contact your group administrator.</p>
                 </div>
+                {% endif %}
+                {% if contributions %}
+                <dialog class="mpesa-payment-dialog" id="mpesa-payment-dialog" aria-labelledby="mpesa-payment-title">
+                    <form class="mpesa-pay-form" method="post" action="{% url 'mpesa-pay' %}" data-status-url="/api/mpesa/status/">
+                        {% csrf_token %}
+                        <input type="hidden" name="contribution">
+                        <div class="mpesa-dialog-kicker">M-PESA PAYMENT</div>
+                        <button class="mpesa-dialog-close" type="button" aria-label="Close payment dialog">×</button>
+                        <h2 id="mpesa-payment-title">Confirm your payment</h2>
+                        <p class="mpesa-payment-product">Contribution: <strong data-payment-product></strong></p>
+                        <p class="mpesa-payment-outstanding">Outstanding: <strong>KES <span data-payment-outstanding></span></strong></p>
+                        <label class="mpesa-dialog-field">
+                            M-Pesa phone number
+                            <input type="tel" name="phone" value="{{ member.phone }}" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="07XXXXXXXX or 2547XXXXXXXX" required>
+                        </label>
+                        <small class="mpesa-dialog-help">Use any Kenyan M-Pesa number that can receive the prompt. It does not have to match the number on your profile.</small>
+                        <label class="mpesa-dialog-field">
+                            Amount to pay (KES)
+                            <input type="number" name="amount" min="1" step="1" required>
+                        </label>
+                        <div class="mpesa-payment-disclosure">
+                            CHAMAA requests only the contribution amount shown. M-Pesa will display any applicable provider fee before you confirm. Nothing is recorded as paid until Safaricom confirms the payment.
+                        </div>
+                        <p class="mpesa-feedback" role="status" aria-live="polite"></p>
+                        <div class="mpesa-dialog-actions">
+                            <button class="mpesa-dialog-cancel" type="button">Cancel</button>
+                            <button class="mpesa-dialog-submit" type="submit">Send STK prompt</button>
+                        </div>
+                    </form>
+                </dialog>
                 {% endif %}
             </article>
 

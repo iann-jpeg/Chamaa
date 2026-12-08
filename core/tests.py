@@ -78,11 +78,14 @@ class MemberAccountTests(TestCase):
             "terms_accepted": "on",
             "privacy_accepted": "on",
         })
-        self.assertRedirects(response, "/account/login/")
+        self.assertRedirects(response, "/account/dashboard/")
         member = Member.objects.get(user__username="amina")
         self.assertTrue(member.membership_number.startswith("SMCF-"))
         self.assertEqual(member.user.email, "amina@example.com")
+        self.assertEqual(member.status, Member.Status.ACTIVE)
+        self.assertTrue(member.joined_at)
         self.assertTrue(member.user.organizationmembership_set.exists())
+        self.assertTrue(response.wsgi_request.user.is_authenticated)
 
     def test_registration_enrolls_member_in_open_cycle_with_payment_record(self):
         cycle = Cycle.objects.create(
@@ -107,8 +110,9 @@ class MemberAccountTests(TestCase):
             "terms_accepted": "on",
             "privacy_accepted": "on",
         })
-        self.assertRedirects(response, "/account/login/")
+        self.assertRedirects(response, "/account/dashboard/")
         member = Member.objects.get(user__username="amina-cycle")
+        self.assertEqual(member.status, Member.Status.ACTIVE)
         self.assertTrue(CycleParticipant.objects.filter(cycle=cycle, member=member).exists())
         contribution = Contribution.objects.get(member=member)
         self.assertEqual(contribution.amount_due, cycle.contribution_amount)
@@ -153,7 +157,7 @@ class MemberAccountTests(TestCase):
         before_cycle = self.client.get("/account/dashboard/")
         self.assertEqual(before_cycle.status_code, 200)
         self.assertContains(before_cycle, "How to make a contribution")
-        self.assertContains(before_cycle, "You can pay while your membership approval is pending.")
+        self.assertContains(before_cycle, "Your M-Pesa number and payment amount are editable before sending.")
         self.assertContains(before_cycle, "No cycle contribution is due yet.")
         self.assertFalse(CycleParticipant.objects.filter(member=member).exists())
         self.assertFalse(Contribution.objects.filter(member=member).exists())
@@ -172,7 +176,9 @@ class MemberAccountTests(TestCase):
 
         self.assertEqual(after_cycle.status_code, 200)
         self.assertContains(after_cycle, "Weekly Chama contribution")
-        self.assertContains(after_cycle, 'class="mpesa-pay-form"')
+        self.assertContains(after_cycle, 'id="mpesa-payment-dialog"')
+        self.assertContains(after_cycle, 'name="phone"')
+        self.assertContains(after_cycle, "M-Pesa will display any applicable provider fee before you confirm.")
         self.assertTrue(CycleParticipant.objects.filter(cycle=cycle, member=member).exists())
         self.assertTrue(Contribution.objects.filter(member=member, amount_due=250).exists())
 
@@ -241,7 +247,7 @@ class MemberAccountTests(TestCase):
             "organization": self.organization.pk, "invitation_code": "SMART2026",
             "terms_accepted": "on", "privacy_accepted": "on",
         })
-        self.assertRedirects(response, "/account/login/")
+        self.assertRedirects(response, "/account/dashboard/")
         invitation.refresh_from_db()
         self.assertFalse(invitation.is_active)
         self.assertEqual(invitation.uses_remaining, 0)
@@ -263,7 +269,7 @@ class MemberAccountTests(TestCase):
             "organization": self.organization.pk, "invitation_code": "SMART2026",
             "terms_accepted": "on", "privacy_accepted": "on",
         })
-        self.assertRedirects(response, "/account/login/")
+        self.assertRedirects(response, "/account/dashboard/")
         invitation.refresh_from_db()
         self.assertTrue(invitation.is_active)
         self.assertEqual(invitation.uses_remaining, 1)
@@ -285,7 +291,7 @@ class MemberAccountTests(TestCase):
             "organization": self.organization.pk, "invitation_code": "SMART2026",
             "terms_accepted": "on", "privacy_accepted": "on",
         })
-        self.assertRedirects(response, "/account/login/")
+        self.assertRedirects(response, "/account/dashboard/")
         invitation.refresh_from_db()
         self.assertTrue(invitation.is_active)
         self.assertEqual(invitation.uses_remaining, 1)

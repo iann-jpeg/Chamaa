@@ -160,6 +160,8 @@ class LedgerTests(TestCase):
             b'"CheckoutRequestID":"checkout-1"}'
         )
         mock_urlopen.side_effect = [oauth_response, stk_response]
+        self.member.phone = "254711111111"
+        self.member.save(update_fields=["phone"])
         self.client.force_login(self.user)
 
         response = self.client.post("/api/mpesa/pay/", {
@@ -172,6 +174,7 @@ class LedgerTests(TestCase):
         transaction = MpesaTransaction.objects.get(contribution=contribution)
         self.assertEqual(response.json()["id"], str(transaction.id))
         self.assertEqual(transaction.phone, "254700000001")
+        self.assertEqual(self.member.phone, "254711111111")
         stk_request = mock_urlopen.call_args_list[1].args[0]
         self.assertEqual(
             stk_request.full_url,

@@ -90,7 +90,8 @@ class MemberRegistrationForm(forms.Form):
                 membership_number=membership_number,
                 middle_name=data["middle_name"],
                 phone=data["phone"],
-                status=Member.Status.PENDING,
+                status=Member.Status.ACTIVE,
+                joined_at=timezone.localdate(),
             )
             from .models import OrganizationMembership, MemberNotificationPreference
             OrganizationMembership.objects.create(

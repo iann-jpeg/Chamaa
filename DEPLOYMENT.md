@@ -11,6 +11,14 @@
 7. Set `CORS_ALLOWED_ORIGINS` to the Vercel frontend origin.
 8. Deploy and run migrations.
 
+## Password reset email
+
+Password reset links are sent through Django email. For local development, email
+is written to the console. For production, configure `EMAIL_HOST`,
+`EMAIL_PORT`, `EMAIL_USE_TLS` or `EMAIL_USE_SSL`, `EMAIL_HOST_USER`,
+`EMAIL_HOST_PASSWORD`, and `DEFAULT_FROM_EMAIL` in the Render environment.
+Keep SMTP credentials out of the repository.
+
 Example:
 
 ```powershell

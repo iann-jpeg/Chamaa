@@ -15,55 +15,94 @@ document.addEventListener("DOMContentLoaded", () => {
         }));
     }
 
-    document.querySelectorAll(".mpesa-pay-form").forEach((form) => {
-        form.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            const submitButton = form.querySelector("button[type='submit']");
-            const feedback = form.parentElement.querySelector(".mpesa-feedback");
-            submitButton.disabled = true;
-            submitButton.textContent = "Sending...";
+    const paymentDialog = document.querySelector("#mpesa-payment-dialog");
+    if (!paymentDialog) return;
+
+    const paymentForm = paymentDialog.querySelector(".mpesa-pay-form");
+    const phoneInput = paymentForm.querySelector("[name=phone]");
+    const amountInput = paymentForm.querySelector("[name=amount]");
+    const contributionInput = paymentForm.querySelector("[name=contribution]");
+    const feedback = paymentForm.querySelector(".mpesa-feedback");
+    const submitButton = paymentForm.querySelector(".mpesa-dialog-submit");
+
+    document.querySelectorAll(".mpesa-open-dialog").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (paymentForm.dataset.pending === "true") {
+                feedback.textContent = "A payment is still awaiting M-Pesa confirmation. Wait for its result before starting another payment.";
+                paymentDialog.showModal();
+                return;
+            }
+            contributionInput.value = button.dataset.contribution;
+            paymentDialog.querySelector("[data-payment-product]").textContent = button.dataset.product;
+            paymentDialog.querySelector("[data-payment-outstanding]").textContent = button.dataset.outstanding;
+            phoneInput.value = button.dataset.phone || "";
+            amountInput.max = button.dataset.outstanding;
+            amountInput.value = button.dataset.outstanding;
             feedback.textContent = "";
+            submitButton.disabled = false;
+            submitButton.textContent = "Send STK prompt";
+            paymentDialog.showModal();
+        });
+    });
 
-            try {
-                const response = await fetch(form.action, {
-                    method: "POST",
-                    headers: {"X-CSRFToken": form.querySelector("[name=csrfmiddlewaretoken]").value},
-                    body: new FormData(form),
-                });
-                const data = await response.json();
-                if (!response.ok) {
-                    throw new Error(data.error || "Unable to start M-Pesa payment.");
-                }
+    paymentDialog.querySelectorAll(".mpesa-dialog-close, .mpesa-dialog-cancel").forEach((button) => {
+        button.addEventListener("click", () => paymentDialog.close());
+    });
 
-                feedback.textContent = `M-Pesa prompt sent to ${form.querySelector("[name=phone]").value}. Check your phone and enter your PIN.`;
-                const statusUrl = `${form.dataset.statusUrl}${data.id}/`;
-                let attempts = 0;
-                const poll = window.setInterval(async () => {
-                    attempts += 1;
+    paymentForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!paymentForm.reportValidity()) return;
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Sending prompt...";
+        feedback.textContent = "Requesting the M-Pesa prompt. No payment is taken until you approve it on your phone.";
+
+        try {
+            const response = await fetch(paymentForm.action, {
+                method: "POST",
+                headers: {"X-CSRFToken": paymentForm.querySelector("[name=csrfmiddlewaretoken]").value},
+                body: new FormData(paymentForm),
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to start M-Pesa payment.");
+            }
+
+            paymentForm.dataset.pending = "true";
+            feedback.textContent = `STK prompt requested for KES ${amountInput.value} on ${phoneInput.value}. Approve or cancel it on that phone; CHAMAA will update this status after Safaricom responds.`;
+            const statusUrl = `${paymentForm.dataset.statusUrl}${data.id}/`;
+            let attempts = 0;
+            const poll = window.setInterval(async () => {
+                attempts += 1;
+                try {
                     const statusResponse = await fetch(statusUrl);
                     if (!statusResponse.ok) return;
                     const status = await statusResponse.json();
                     if (status.status !== "pending") {
                         window.clearInterval(poll);
+                        paymentForm.dataset.pending = "false";
                         submitButton.disabled = false;
-                        submitButton.textContent = "Pay";
+                        submitButton.textContent = "Send STK prompt";
                         feedback.textContent =
                             status.status === "success"
                                 ? `Payment successful${status.mpesa_receipt ? `. Receipt: ${status.mpesa_receipt}` : "."}`
-                                : status.result_description || "Payment was not completed.";
-                        if (status.status === "success") window.setTimeout(() => window.location.reload(), 1500);
+                                : status.result_description || "Payment was not completed. You can review the details and try again.";
+                        if (status.status === "success") window.setTimeout(() => window.location.reload(), 1800);
                     } else if (attempts >= 60) {
                         window.clearInterval(poll);
-                        submitButton.disabled = false;
-                        submitButton.textContent = "Pay";
-                        feedback.textContent = "Payment is still pending. Refresh to check again.";
+                        feedback.textContent = "Payment is still pending. Do not send another prompt yet; refresh later to check for Safaricom confirmation.";
                     }
-                }, 3000);
-            } catch (error) {
-                submitButton.disabled = false;
-                submitButton.textContent = "Pay";
-                feedback.textContent = error.message;
-            }
-        });
+                } catch (error) {
+                    if (attempts >= 60) {
+                        window.clearInterval(poll);
+                        feedback.textContent = "The payment status could not be confirmed yet. Do not send another prompt; refresh later to check again.";
+                    }
+                }
+            }, 3000);
+        } catch (error) {
+            submitButton.disabled = false;
+            submitButton.textContent = "Send STK prompt";
+            feedback.textContent = error.message;
+        }
     });
 });

@@ -1,0 +1,164 @@
+.mpesa-open-dialog {
+    min-height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--green);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.mpesa-payment-dialog {
+    width: min(520px, calc(100% - 32px));
+    max-width: none;
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--text);
+    box-shadow: 0 24px 80px rgba(13, 30, 47, .28);
+}
+
+.mpesa-payment-dialog::backdrop {
+    background: rgba(13, 30, 47, .68);
+    backdrop-filter: blur(2px);
+}
+
+.mpesa-pay-form {
+    display: grid;
+    gap: 12px;
+}
+
+.mpesa-dialog-kicker {
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .14em;
+}
+
+.mpesa-dialog-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.mpesa-payment-dialog h2 {
+    margin: 0;
+    color: var(--navy);
+    font-family: Georgia, serif;
+    font-size: 24px;
+}
+
+.mpesa-payment-product,
+.mpesa-payment-outstanding {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.mpesa-payment-product strong,
+.mpesa-payment-outstanding strong {
+    color: var(--navy);
+}
+
+.mpesa-dialog-field {
+    display: grid;
+    gap: 6px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mpesa-dialog-field input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.mpesa-dialog-field input:focus {
+    outline: 2px solid rgba(41, 106, 77, .25);
+    border-color: var(--green);
+}
+
+.mpesa-dialog-help {
+    margin-top: -7px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.mpesa-payment-disclosure {
+    padding: 12px;
+    border: 1px solid #E8DFC8;
+    border-radius: 8px;
+    background: #FBF7EC;
+    color: #66552E;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.mpesa-feedback {
+    min-height: 16px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.mpesa-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.mpesa-dialog-actions button {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.mpesa-dialog-cancel {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+}
+
+.mpesa-dialog-submit {
+    border: 0;
+    background: var(--green);
+    color: #fff;
+}
+
+.mpesa-dialog-submit:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+@media (max-width: 480px) {
+    .mpesa-payment-dialog {
+        padding: 22px 18px;
+    }
+
+    .mpesa-payment-dialog h2 {
+        padding-right: 28px;
+        font-size: 21px;
+    }
+}
