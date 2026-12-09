@@ -119,42 +119,8 @@ function LandingApp({ root }) {
               Built for clear records and transparent cycle administration
             </div>
           </div>
-          <div className="dashboard-shell reveal visible" aria-label="Illustrative CHAMAA dashboard preview">
-            <div className="mock-window">
-              <div className="mock-topbar">
-                <div className="mock-brand"><span>C</span> CHAMAA</div>
-                <div className="mock-avatar" aria-hidden="true">SM</div>
-              </div>
-              <div className="mock-layout">
-                <aside className="mock-sidebar" aria-hidden="true">
-                  <span className="selected">⌂</span><span>◎</span><span>◫</span><span>↗</span><span>◷</span>
-                </aside>
-                <div className="mock-content">
-                  <div className="mock-heading">
-                    <div><small>Organization overview</small><strong>Good morning, Admin</strong></div>
-                    <span>Sample data</span>
-                  </div>
-                  <div className="metric-grid">
-                    <article><small>Active cycles</small><strong>3</strong><span className="trend">Live</span></article>
-                    <article><small>Participants</small><strong>86</strong><span>Across cycles</span></article>
-                    <article><small>Collected</small><strong>KES 48.2K</strong><span>This month</span></article>
-                  </div>
-                  <div className="mock-panels">
-                    <article className="cycle-panel">
-                      <div className="panel-title"><strong>Cycle progress</strong><small>Sample cycle</small></div>
-                      <div className="cycle-name"><span>Weekly Growth</span><b>68%</b></div>
-                      <div className="progress"><span style={{ width: "68%" }}></span></div>
-                      <div className="cycle-stats"><div><small>Contributors</small><strong>24 / 30</strong></div><div><small>Next payout</small><strong>28 Nov</strong></div></div>
-                    </article>
-                    <article className="payout-panel">
-                      <div className="panel-title"><strong>Upcoming payout</strong><small>Pending approval</small></div>
-                      <div className="payout-person"><span>JN</span><div><strong>Jane N.</strong><small>Position #18</small></div></div>
-                      <div className="payout-amount"><small>Scheduled amount</small><strong>KES 6,400</strong></div>
-                    </article>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div className="dashboard-shell reveal visible" aria-label="CHAMAA Smart Finance Community">
+            <img src="/static/images/chamaa-smart-finance-community.png" alt="CHAMAA Smart Finance Community members using the savings platform" />
           </div>
         </div>
       </section>

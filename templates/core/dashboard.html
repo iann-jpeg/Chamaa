@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Member workspace | CHAMAA</title>
-    <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+    <link rel="icon" href="{% static 'images/chamaa-favicon.png' %}" type="image/png">
     <link rel="stylesheet" href="{% static 'css/member.css' %}">
     <link rel="stylesheet" href="{% static 'css/member-payment.css' %}">
     <script src="{% static 'js/member.js' %}" defer></script>
@@ -13,7 +13,7 @@
 <body>
 <div class="workspace">
     <aside class="sidebar" id="member-sidebar">
-        <a class="brand" href="/" aria-label="CHAMAA home"><span class="brand-mark">C</span><strong>CHAMAA</strong></a>
+        <a class="brand" href="/" aria-label="CHAMAA home"><img class="brand-logo" src="{% static 'images/chamaa-smart-savings-logo.png' %}" alt="CHAMAA Smart Savings"></a>
         <nav class="side-nav" aria-label="Member navigation">
             <a class="active" href="{% url 'member-dashboard' %}"><span>⌂</span>Overview</a>
             <a href="#cycles"><span>◎</span>My cycles</a>

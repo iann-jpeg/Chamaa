@@ -1,8 +1,8 @@
 {% load static %}
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Platform command centre | CHAMAA</title><link rel="stylesheet" href="{% static 'css/admin-workspace.css' %}"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Platform command centre | CHAMAA</title><link rel="icon" href="{% static 'images/chamaa-favicon.png' %}" type="image/png"><link rel="stylesheet" href="{% static 'css/admin-workspace.css' %}"></head>
 <body><div class="admin-shell">
-<aside class="admin-sidebar"><a class="admin-brand" href="/"><span>C</span><div><strong>CHAMAA</strong><small>SUPER ADMIN</small></div></a>
+<aside class="admin-sidebar"><a class="admin-brand" href="/"><img src="{% static 'images/chamaa-smart-savings-logo.png' %}" alt="CHAMAA Smart Savings"><div><small>SUPER ADMIN</small></div></a>
 <nav><a class="active" href="{% url 'platform-dashboard' %}"><b>⌂</b>Overview</a><a href="#organizations"><b>◎</b>Organizations</a><a href="#users"><b>♙</b>Platform Users</a><a href="#activity"><b>◷</b>Platform Activity</a><a href="#announcements"><b>◉</b>Announcements</a><a href="/admin/"><b>⌘</b>Django Admin</a></nav>
 <div class="sidebar-user"><span>{{ request.user.username|first|upper }}</span><div><strong>{{ request.user.username }}</strong><small>Platform Super Admin</small></div></div></aside>
 <main class="admin-main"><header class="admin-topbar"><div><small>COMMAND CENTRE</small><strong>Platform overview</strong></div><div><a href="/">View site</a><form method="post" action="{% url 'member-logout' %}">{% csrf_token %}<button>Sign out</button></form></div></header>

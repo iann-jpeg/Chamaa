@@ -11,7 +11,7 @@
     <meta property="og:description" content="Every Contribution. Every Turn. Every Payout. Automated.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
-    <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+    <link rel="icon" href="{% static 'images/chamaa-favicon.png' %}" type="image/png">
     <link rel="stylesheet" href="{% static 'css/landing.css' %}">
     <link rel="stylesheet" href="{% static 'react/assets/react.css' %}">
     <script src="{% static 'react/assets/react.js' %}" defer></script>
@@ -22,8 +22,7 @@
 <header class="site-header" id="top">
     <nav class="nav container" aria-label="Primary navigation">
         <a class="brand" href="/" aria-label="CHAMAA home">
-            <span class="brand-mark" aria-hidden="true">C</span>
-            <span>CHAMAA</span>
+            <img class="brand-logo" src="{% static 'images/chamaa-smart-savings-logo.png' %}" alt="CHAMAA Smart Savings">
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
             <span></span><span></span><span></span>
@@ -69,43 +68,8 @@
                 </div>
             </div>
 
-            <div class="dashboard-shell reveal" aria-label="Illustrative CHAMAA dashboard preview">
-                <div class="mock-window">
-                    <div class="mock-topbar">
-                        <div class="mock-brand"><span>C</span> CHAMAA</div>
-                        <div class="mock-avatar" aria-hidden="true">SM</div>
-                    </div>
-                    <div class="mock-layout">
-                        <aside class="mock-sidebar" aria-hidden="true">
-                            <span class="selected">⌂</span><span>◎</span><span>◫</span><span>↗</span><span>◷</span>
-                        </aside>
-                        <div class="mock-content">
-                            <div class="mock-heading"><div><small>Organization overview</small><strong>Good morning, Admin</strong></div><span>Sample data</span></div>
-                            <div class="metric-grid">
-                                <article><small>Active cycles</small><strong>3</strong><span class="trend">Live</span></article>
-                                <article><small>Participants</small><strong>86</strong><span>Across cycles</span></article>
-                                <article><small>Collected</small><strong>KES 48.2K</strong><span>This month</span></article>
-                            </div>
-                            <div class="mock-panels">
-                                <article class="cycle-panel">
-                                    <div class="panel-title"><strong>Cycle progress</strong><small>Sample cycle</small></div>
-                                    <div class="cycle-name"><span>Weekly Growth</span><b>68%</b></div>
-                                    <div class="progress"><span style="width:68%"></span></div>
-                                    <div class="cycle-stats"><div><small>Contributors</small><strong>24 / 30</strong></div><div><small>Next payout</small><strong>28 Nov</strong></div></div>
-                                </article>
-                                <article class="payout-panel">
-                                    <div class="panel-title"><strong>Upcoming payout</strong><small>Pending approval</small></div>
-                                    <div class="payout-person"><span>JN</span><div><strong>Jane N.</strong><small>Position #18</small></div></div>
-                                    <div class="payout-amount"><small>Scheduled amount</small><strong>KES 6,400</strong></div>
-                                </article>
-                            </div>
-                            <div class="activity-panel">
-                                <div class="panel-title"><strong>Recent activity</strong><small>Illustrative</small></div>
-                                <div class="activity-row"><span class="activity-icon">✓</span><div><strong>Contribution confirmed</strong><small>Position 12 · Just now</small></div><b>+KES 214</b></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="dashboard-shell reveal" aria-label="CHAMAA Smart Finance Community">
+                <img src="{% static 'images/chamaa-smart-finance-community.png' %}" alt="CHAMAA Smart Finance Community members using the savings platform">
             </div>
         </div>
     </section>
@@ -304,13 +268,14 @@
 
 <footer class="footer">
     <div class="container footer-grid">
-        <div class="footer-brand"><a class="brand" href="#top"><span class="brand-mark">C</span><span>CHAMAA</span></a><p>Every Contribution. Every Turn. Every Payout. Automated.</p></div>
+        <div class="footer-brand"><a class="brand" href="#top"><img class="brand-logo" src="{% static 'images/chamaa-smart-savings-logo.png' %}" alt="CHAMAA Smart Savings"></a><p>Every Contribution. Every Turn. Every Payout. Automated.</p></div>
         <div><strong>Platform</strong><a href="#how-it-works">How It Works</a><a href="#features">Features</a><a href="#for-chamas">For Chamas</a></div>
         <div><strong>Company</strong><a href="#about">About Us</a><a href="#contact">Contact</a></div>
         <div><strong>Account</strong><a href="{% url 'member-login' %}">Login</a><a href="{% url 'member-register' %}">Create Account</a>{% if superadmin_setup_available %}<a href="{% url 'superadmin-setup' %}">Admin setup</a>{% endif %}</div>
         <div><strong>Legal</strong><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms and Conditions</a></div>
     </div>
     <div class="container footer-bottom"><span>© {% now "Y" %} CHAMAA. All rights reserved.</span><span>Secure Chama operations</span></div>
+    <div class="container footer-credit">Powered by SMCF</div>
 </footer>
 </body>
 </html>

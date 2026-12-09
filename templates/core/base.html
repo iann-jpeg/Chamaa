@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}CHAMAA{% endblock %}</title>
     <meta name="theme-color" content="#142B45">
-    <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+    <link rel="icon" href="{% static 'images/chamaa-favicon.png' %}" type="image/png">
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
     <link rel="stylesheet" href="{% static 'react/assets/react.css' %}">
     {% block extra_head %}{% endblock %}
@@ -15,8 +15,7 @@
 <main class="auth-shell">
     <section class="auth-brand-panel">
         <a class="brand" href="/" aria-label="CHAMAA home">
-            <span class="brand-mark">C</span>
-            <span>CHAMAA</span>
+            <img class="brand-logo" src="{% static 'images/chamaa-smart-savings-logo.png' %}" alt="CHAMAA Smart Savings">
         </a>
         <div class="brand-message">
             <span class="eyebrow">CHAMA CYCLE MANAGEMENT</span>
@@ -27,7 +26,7 @@
     </section>
     <section class="auth-form-panel">
         <div class="auth-form-wrap">
-            <a class="mobile-brand" href="/" aria-label="CHAMAA home"><span class="brand-mark">C</span><span>CHAMAA</span></a>
+            <a class="mobile-brand" href="/" aria-label="CHAMAA home"><img class="brand-logo" src="{% static 'images/chamaa-smart-savings-logo.png' %}" alt="CHAMAA Smart Savings"></a>
             {% for message in messages %}<div class="auth-message">{{ message }}</div>{% endfor %}
             {% block content %}{% endblock %}
         </div>
